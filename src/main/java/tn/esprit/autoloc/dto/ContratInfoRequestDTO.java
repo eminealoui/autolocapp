@@ -9,9 +9,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 // Contrat saisi avec une reservation. Si montantTotal est omis, il est calcule : nombre de jours x tarif journalier du vehicule.
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

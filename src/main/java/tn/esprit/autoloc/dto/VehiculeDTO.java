@@ -8,11 +8,13 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 
 // Representation d'un vehicule : agence reduite a (id, nom), equipements affectes et nombre de maintenances.
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

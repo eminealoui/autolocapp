@@ -8,10 +8,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import tn.esprit.autoloc.domain.StatutReservation;
 
 // Donnees saisies pour creer ou modifier une reservation (client et vehicule designes par leur identifiant).
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

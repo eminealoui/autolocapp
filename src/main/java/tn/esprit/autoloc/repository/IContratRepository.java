@@ -20,4 +20,8 @@ public interface IContratRepository extends JpaRepository<Contrat, Long> {
     List<Contrat> findEcheanceEntre(@Param("debut") LocalDate debut,
                                     @Param("fin") LocalDate fin,
                                     @Param("exclus") Collection<StatutReservation> exclus);
+
+    // Atelier 8 (requete keyword) : contrats d'un client, a partir de son nom et de son prenom
+    // (chemin Contrat -> reservation -> client -> nom / prenom)
+    List<Contrat> findByReservationClientNomIgnoreCaseAndReservationClientPrenomIgnoreCase(String nom, String prenom);
 }

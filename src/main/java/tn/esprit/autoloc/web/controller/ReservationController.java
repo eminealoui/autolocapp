@@ -25,6 +25,8 @@ import tn.esprit.autoloc.dto.ReservationRequestDTO;
 import tn.esprit.autoloc.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.service.IReservationService;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 // Role du controleur : exposer le service (pas de logique metier). Il recoit et renvoie des DTO.
 @Tag(name = "Reservations", description = "Gestion des reservations de vehicules")
@@ -121,5 +123,26 @@ public class ReservationController {
     public ReservationResponseDTO creerReservationEtContratAssocie(
             @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
+
+    // ---------------- Atelier 8 : requete ----------------
+
+    @Operation(summary = "Reservations d'un client pour un vehicule sur une periode",
+            description = "Requete keyword : reservations du client pour le vehicule dont la date de fin est comprise "
+                    + "entre dateDebut et dateFin, triees par date de fin decroissante.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des reservations (eventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Parametre manquant ou invalide, ou dates incoherentes"),
+            @ApiResponse(responseCode = "404", description = "Client ou vehicule introuvable")
+    })
+    @GetMapping("/recherche")
+    public List<ReservationResponseDTO> findByClientEtVehiculeEtPeriode(
+            @Parameter(description = "Identifiant du client") @RequestParam Long idClient,
+            @Parameter(description = "Identifiant du vehicule") @RequestParam Long idVehicule,
+            @Parameter(description = "Debut de l'intervalle (AAAA-MM-JJ)", example = "2026-01-01")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @Parameter(description = "Fin de l'intervalle (AAAA-MM-JJ)", example = "2026-12-31")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.findByClientEtVehiculeEtPeriode(idClient, idVehicule, dateDebut, dateFin);
     }
 }

@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.dto.ContratDTO;
 import tn.esprit.autoloc.dto.ContratRequestDTO;
 import tn.esprit.autoloc.service.IContratService;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
 
 // Role du controleur : exposer le service (pas de logique metier). Il recoit et renvoie des DTO.
 @Tag(name = "Contrats", description = "Gestion des contrats de location")
@@ -109,5 +111,37 @@ public class ContratController {
             @Parameter(description = "Date de fin de la reservation (AAAA-MM-JJ)", example = "2026-11-06")
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
         return contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
+    }
+
+    // ---------------- Atelier 8 : requetes ----------------
+
+    @Operation(summary = "Contrats d'un client (nom et prenom)",
+            description = "Requete keyword : contrats des reservations du client portant ce nom et ce prenom.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des contrats (eventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Nom ou prenom manquant")
+    })
+    @GetMapping("/par-client")
+    public List<ContratDTO> findByClientNomEtPrenom(
+            @Parameter(description = "Nom du client", example = "Trabelsi")
+            @RequestParam @NotBlank(message = "Le nom du client est obligatoire") String nom,
+            @Parameter(description = "Prenom du client", example = "Amine")
+            @RequestParam @NotBlank(message = "Le prenom du client est obligatoire") String prenom) {
+        return contratService.findByClientNomEtPrenom(nom, prenom);
+    }
+
+    @Operation(summary = "Contrats arrivant a echeance sous N heures",
+            description = "Requete JPQL (ContratRepo) : contrats dont la reservation se termine d'ici N heures "
+                    + "(reservations annulees ou terminees exclues).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des contrats (eventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Nombre d'heures invalide")
+    })
+    @GetMapping("/echeance")
+    public List<ContratDTO> findContratsEcheanceSousHeures(
+            @Parameter(description = "Nombre d'heures", example = "48")
+            @RequestParam(defaultValue = "48")
+            @PositiveOrZero(message = "Le nombre d'heures ne peut pas etre negatif") int heures) {
+        return contratService.findContratsEcheanceSousHeures(heures);
     }
 }

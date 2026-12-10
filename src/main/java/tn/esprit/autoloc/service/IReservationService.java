@@ -4,6 +4,7 @@ import java.util.List;
 import tn.esprit.autoloc.dto.ReservationRequestDTO;
 import tn.esprit.autoloc.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
+import java.time.LocalDate;
 
 public interface IReservationService {
 
@@ -24,4 +25,11 @@ public interface IReservationService {
 
     // Cree une reservation et son contrat dans une meme transaction
     ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO);
+
+    // ---- Atelier 8 : requete ----
+
+    // Reservations d'un client pour un vehicule, dont la date de fin est entre deux dates,
+    // triees par date de fin decroissante (requete keyword)
+    List<ReservationResponseDTO> findByClientEtVehiculeEtPeriode(Long idClient, Long idVehicule,
+                                                                 LocalDate dateDebut, LocalDate dateFin);
 }

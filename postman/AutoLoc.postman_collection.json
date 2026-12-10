@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "030f5b67-ac6f-4241-9d3f-b719563eb6a8",
     "name": "AutoLoc",
-    "description": "Atelier 5 et 6 - tests de l'API REST AutoLoc (DTO, validation, gestion centralisee des erreurs, services d'affectation). Selectionner l'environnement 'local' puis lancer la collection dans l'ordre (Run collection).",
+    "description": "Atelier 5 a 8 - tests de l'API REST AutoLoc (DTO, validation, gestion centralisee des erreurs, services d'affectation, requetes keyword et JPQL). Selectionner l'environnement 'local' puis lancer la collection dans l'ordre (Run collection).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -4411,6 +4411,1379 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Preparation des donnees (Atelier 8)",
+      "item": [
+        {
+          "name": "0.1 Creer une agence de test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nom\": \"Agence Atelier8\", \"ville\": \"{{ville8}}\", \"adresse\": \"Rue du test\", \"telephone\": \"70000000\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"ville8\", \"Ville8\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"ag8Id\", pm.response.json().idAgence);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.2 Creer un vehicule CITADINE (v8)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"immatriculation\": \"Q8A-{{$timestamp}}\", \"marque\": \"Peugeot\", \"modele\": \"208\", \"categorie\": \"CITADINE\", \"tarifJournalier\": 80.00, \"statut\": \"DISPONIBLE\", \"idAgence\": {{ag8Id}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"v8Id\", pm.response.json().idVehicule);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.3 Creer un second vehicule CITADINE (v8b)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"immatriculation\": \"Q8B-{{$timestamp}}\", \"marque\": \"Kia\", \"modele\": \"Picanto\", \"categorie\": \"CITADINE\", \"tarifJournalier\": 70.00, \"statut\": \"DISPONIBLE\", \"idAgence\": {{ag8Id}} }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"v8bId\", pm.response.json().idVehicule);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.4 Creer un client de test",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nom\": \"KeywordNom\", \"prenom\": \"{{prenom8}}\", \"email\": \"kw{{$timestamp}}@mail.tn\", \"telephone\": \"22000008\", \"numPermis\": \"KW-{{$timestamp}}\", \"dateInscription\": \"2026-12-01\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"prenom8\", \"Prenom\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"c8Id\", pm.response.json().idClient);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.5 Reservation + contrat 1 (v8, 2029-06-05 -> 2029-06-10, 5000)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"dateDebut\": \"2029-06-05\", \"dateFin\": \"2029-06-10\", \"statut\": \"CONFIRMEE\", \"idClient\": {{c8Id}}, \"idVehicule\": {{v8Id}}, \"contrat\": { \"dateSignature\": \"2029-06-01\", \"montantTotal\": 5000.00, \"valide\": true } }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"r8aId\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.6 Reservation + contrat 2 (v8, 2029-07-01 -> 2029-07-05, 100)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"dateDebut\": \"2029-07-01\", \"dateFin\": \"2029-07-05\", \"statut\": \"CONFIRMEE\", \"idClient\": {{c8Id}}, \"idVehicule\": {{v8Id}}, \"contrat\": { \"dateSignature\": \"2029-06-20\", \"montantTotal\": 100.00, \"valide\": true } }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"r8bId\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "0.7 Reservation + contrat 3 (v8b, se termine dans 3 jours, 300)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"dateDebut\": \"{{dateHier}}\", \"dateFin\": \"{{dateEch}}\", \"statut\": \"CONFIRMEE\", \"idClient\": {{c8Id}}, \"idVehicule\": {{v8bId}}, \"contrat\": { \"dateSignature\": \"{{dateHier}}\", \"montantTotal\": 300.00, \"valide\": true } }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = (n) => { const x = new Date(); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };",
+                  "pm.environment.set(\"dateEch\", d(3));",
+                  "pm.environment.set(\"dateHier\", d(-1));",
+                  "pm.environment.set(\"dateAujourdhui\", d(0));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"contrat8Id\", pm.response.json().idContrat);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requetes keyword (Atelier 8)",
+      "item": [
+        {
+          "name": "K1 Contrats d'un client (nom + prenom)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/par-client?nom=keywordnom&prenom={{prenom8}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "par-client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "keywordnom"
+                },
+                {
+                  "key": "prenom",
+                  "value": "{{prenom8}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"3 contrats du client de test\", () => pm.expect(pm.response.json()).to.have.lengthOf(3));",
+                  "pm.test(\"Montants attendus\", () => pm.expect(pm.response.json().map(c => Number(c.montantTotal)).sort((a,b)=>a-b)).to.eql([100,300,5000]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K1 Contrats d'un client inconnu (liste vide)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/par-client?nom=Inconnu&prenom=Personne",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "par-client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "Inconnu"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Personne"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Liste vide\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K1 Contrats d'un client sans prenom (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/par-client?nom=KeywordNom",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "par-client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "KeywordNom"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2 Reservations client + vehicule, date fin entre 2 dates (tri decroissant)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?idClient={{c8Id}}&idVehicule={{v8Id}}&dateDebut=2029-01-01&dateFin=2029-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "idClient",
+                  "value": "{{c8Id}}"
+                },
+                {
+                  "key": "idVehicule",
+                  "value": "{{v8Id}}"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-01-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-12-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"2 reservations\", () => pm.expect(pm.response.json()).to.have.lengthOf(2));",
+                  "pm.test(\"Tri par date de fin decroissante\", () => { const d = pm.response.json().map(r => r.dateFin); pm.expect(d).to.eql([...d].sort().reverse()); });",
+                  "pm.test(\"La plus recente est en premier\", () => pm.expect(pm.response.json()[0].dateFin).to.eql(\"2029-07-05\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2 Reservations : intervalle restreint a juin 2029",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?idClient={{c8Id}}&idVehicule={{v8Id}}&dateDebut=2029-06-01&dateFin=2029-06-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "idClient",
+                  "value": "{{c8Id}}"
+                },
+                {
+                  "key": "idVehicule",
+                  "value": "{{v8Id}}"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-06-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-06-30"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"1 reservation (fin 2029-06-10)\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); pm.expect(r[0].dateFin).to.eql(\"2029-06-10\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2 Reservations : client inexistant (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?idClient=999999&idVehicule={{v8Id}}&dateDebut=2029-01-01&dateFin=2029-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "idClient",
+                  "value": "999999"
+                },
+                {
+                  "key": "idVehicule",
+                  "value": "{{v8Id}}"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-01-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-12-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2 Reservations : dateFin < dateDebut (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?idClient={{c8Id}}&idVehicule={{v8Id}}&dateDebut=2029-12-31&dateFin=2029-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "idClient",
+                  "value": "{{c8Id}}"
+                },
+                {
+                  "key": "idVehicule",
+                  "value": "{{v8Id}}"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-12-31"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-01-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2 Reservations : parametre manquant (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?idClient={{c8Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "idClient",
+                  "value": "{{c8Id}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K3 Agences avec un contrat > 1000",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences/contrat-superieur?montant=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences",
+                "contrat-superieur"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "1000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"L'agence de test est presente (contrat de 5000)\", () => pm.expect(pm.response.json().map(a => a.idAgence)).to.include(Number(pm.environment.get(\"ag8Id\"))));",
+                  "pm.test(\"Pas de doublon\", () => { const ids = pm.response.json().map(a => a.idAgence); pm.expect(new Set(ids).size).to.eql(ids.length); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K3 Agences avec un contrat > 5000 (strict, agence de test absente)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences/contrat-superieur?montant=5000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences",
+                "contrat-superieur"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "5000"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"L'agence de test est absente\", () => pm.expect(pm.response.json().map(a => a.idAgence)).to.not.include(Number(pm.environment.get(\"ag8Id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K3 Agences : montant negatif (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences/contrat-superieur?montant=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences",
+                "contrat-superieur"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K3 Agences : montant non numerique (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences/contrat-superieur?montant=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences",
+                "contrat-superieur"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requetes JPQL (Atelier 8)",
+      "item": [
+        {
+          "name": "J1 Vehicules disponibles : periode qui chevauche la reservation 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville={{ville8}}&categorie=CITADINE&dateDebut=2029-06-08&dateFin=2029-06-12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "{{ville8}}"
+                },
+                {
+                  "key": "categorie",
+                  "value": "CITADINE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-06-08"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-06-12"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"v8b disponible\", () => pm.expect(pm.response.json().map(v => v.idVehicule)).to.include(Number(pm.environment.get(\"v8bId\"))));",
+                  "pm.test(\"v8 exclu (reservation chevauchante)\", () => pm.expect(pm.response.json().map(v => v.idVehicule)).to.not.include(Number(pm.environment.get(\"v8Id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1 Vehicules disponibles : periode libre (les 2 vehicules)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville={{ville8}}&categorie=CITADINE&dateDebut=2029-08-01&dateFin=2029-08-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "{{ville8}}"
+                },
+                {
+                  "key": "categorie",
+                  "value": "CITADINE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-08-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-08-05"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"2 vehicules\", () => pm.expect(pm.response.json().map(v => v.idVehicule).sort()).to.eql([Number(pm.environment.get(\"v8Id\")), Number(pm.environment.get(\"v8bId\"))].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1 Vehicules disponibles : bord de periode (fin = debut de reservation)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville={{ville8}}&categorie=CITADINE&dateDebut=2029-06-01&dateFin=2029-06-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "{{ville8}}"
+                },
+                {
+                  "key": "categorie",
+                  "value": "CITADINE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-06-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-06-05"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"v8 exclu (chevauchement d'un jour)\", () => pm.expect(pm.response.json().map(v => v.idVehicule)).to.not.include(Number(pm.environment.get(\"v8Id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1 Vehicules disponibles : autre categorie (vide)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville={{ville8}}&categorie=SUV&dateDebut=2029-08-01&dateFin=2029-08-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "{{ville8}}"
+                },
+                {
+                  "key": "categorie",
+                  "value": "SUV"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-08-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-08-05"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Liste vide\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1 Vehicules disponibles : dateFin < dateDebut (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville={{ville8}}&categorie=CITADINE&dateDebut=2029-08-05&dateFin=2029-08-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "{{ville8}}"
+                },
+                {
+                  "key": "categorie",
+                  "value": "CITADINE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-08-05"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-08-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1 Vehicules disponibles : categorie inconnue (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville={{ville8}}&categorie=FUSEE&dateDebut=2029-08-01&dateFin=2029-08-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "{{ville8}}"
+                },
+                {
+                  "key": "categorie",
+                  "value": "FUSEE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-08-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-08-05"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1 Vehicules disponibles : ville manquante (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?categorie=CITADINE&dateDebut=2029-08-01&dateFin=2029-08-05",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "categorie",
+                  "value": "CITADINE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2029-08-01"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2029-08-05"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J2 Chiffre d'affaires par agence",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences/chiffre-affaires",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences",
+                "chiffre-affaires"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"CA de l'agence de test = 5000 + 100 + 300\", () => { const l = pm.response.json().find(a => a.idAgence === Number(pm.environment.get(\"ag8Id\"))); pm.expect(l).to.not.eql(undefined); pm.expect(Number(l.chiffreAffaires)).to.eql(5400); });",
+                  "pm.test(\"Tri par chiffre d'affaires decroissant\", () => { const v = pm.response.json().map(a => Number(a.chiffreAffaires)); pm.expect(v).to.eql([...v].sort((a,b)=>b-a)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J3 Contrats arrivant a echeance sous 0 heure (le contrat de test est exclu)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/echeance?heures=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "echeance"
+              ],
+              "query": [
+                {
+                  "key": "heures",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"Contrat de test absent\", () => pm.expect(pm.response.json().map(c => c.idContrat)).to.not.include(Number(pm.environment.get(\"contrat8Id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J3 Contrats arrivant a echeance sous 96 heures (le contrat de test est inclus)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/echeance?heures=96",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "echeance"
+              ],
+              "query": [
+                {
+                  "key": "heures",
+                  "value": "96"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"Contrat de test present\", () => pm.expect(pm.response.json().map(c => c.idContrat)).to.include(Number(pm.environment.get(\"contrat8Id\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J3 Contrats arrivant a echeance sous 48 heures (valeur par defaut)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/echeance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "echeance"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J3 Contrats a echeance : heures negatives (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/echeance?heures=-5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "echeance"
+              ],
+              "query": [
+                {
+                  "key": "heures",
+                  "value": "-5"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J4 Top 5 des clients par nombre de reservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/top-reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "top-reservations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Reponse = tableau\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));",
+                  "pm.test(\"5 lignes au maximum\", () => pm.expect(pm.response.json().length).to.be.at.most(5));",
+                  "pm.test(\"Tri decroissant par nbReservations\", () => { const v = pm.response.json().map(c => c.nbReservations); pm.expect(v).to.eql([...v].sort((a,b)=>b-a)); });",
+                  "pm.test(\"Champs attendus\", () => { const c = pm.response.json()[0]; [\"idClient\",\"nom\",\"prenom\",\"nbReservations\"].forEach(k => pm.expect(c).to.have.property(k)); });"
                 ]
               }
             }

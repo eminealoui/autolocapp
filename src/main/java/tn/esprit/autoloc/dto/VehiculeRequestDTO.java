@@ -10,11 +10,13 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 
 // Donnees saisies pour creer ou modifier un vehicule (l'agence est designee par son identifiant, facultatif).
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

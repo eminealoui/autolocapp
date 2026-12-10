@@ -22,4 +22,12 @@ public interface IContratService {
     // Cree un contrat signe a la date donnee et l'affecte a la reservation (sans contrat)
     // dont la periode correspond a dateDebut / dateFin
     ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
+
+    // ---- Atelier 8 : requetes ----
+
+    // Contrats d'un client a partir de son nom et de son prenom (requete keyword)
+    List<ContratDTO> findByClientNomEtPrenom(String nom, String prenom);
+
+    // Contrats arrivant a echeance sous N heures (JPQL, ContratRepo)
+    List<ContratDTO> findContratsEcheanceSousHeures(int heures);
 }

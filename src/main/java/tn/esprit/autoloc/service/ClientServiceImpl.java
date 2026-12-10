@@ -10,6 +10,8 @@ import tn.esprit.autoloc.dto.ClientRequestDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.repository.IClientRepository;
+import org.springframework.data.domain.PageRequest;
+import tn.esprit.autoloc.dto.ClientReservationsDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -54,5 +56,13 @@ public class ClientServiceImpl implements IClientService {
     private Client getClient(Long id) {
         return clientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Client", id));
+    }
+
+    // ---------------- Atelier 8 : requete ----------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientReservationsDTO> findTop5ClientsParNombreReservations() {
+        return clientRepository.findTopClientsParNombreReservations(PageRequest.of(0, 5));
     }
 }

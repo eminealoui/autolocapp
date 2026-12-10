@@ -9,10 +9,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import tn.esprit.autoloc.domain.ModePaiement;
 
 // Donnees d'un paiement saisi a la creation d'un contrat.
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

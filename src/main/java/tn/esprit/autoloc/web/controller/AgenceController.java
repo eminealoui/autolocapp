@@ -21,12 +21,18 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.dto.AgenceDTO;
 import tn.esprit.autoloc.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.service.IAgenceService;
+import java.math.BigDecimal;
+import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autoloc.dto.ChiffreAffairesAgenceDTO;
 
 // Role du controleur : exposer le service (pas de logique metier). Il recoit et renvoie des DTO.
 @Tag(name = "Agences", description = "Gestion des agences de location")
 @RestController
 @RequestMapping("/agences")
 @RequiredArgsConstructor
+@Validated
 public class AgenceController {
 
     private final IAgenceService agenceService;
@@ -82,5 +88,28 @@ public class AgenceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
         agenceService.deleteById(id);
+    }
+
+    // ---------------- Atelier 8 : requetes ----------------
+
+    @Operation(summary = "Agences ayant un contrat superieur a un montant",
+            description = "Requete keyword : agences dont au moins un contrat a un montant total strictement superieur au montant.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des agences (eventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Montant invalide")
+    })
+    @GetMapping("/contrat-superieur")
+    public List<AgenceDTO> findAgencesAvecContratSuperieurA(
+            @Parameter(description = "Montant minimum (exclu)", example = "500")
+            @RequestParam @PositiveOrZero(message = "Le montant ne peut pas etre negatif") BigDecimal montant) {
+        return agenceService.findAgencesAvecContratSuperieurA(montant);
+    }
+
+    @Operation(summary = "Chiffre d'affaires par agence",
+            description = "Requete JPQL : somme des montants des contrats par agence, du plus eleve au plus faible.")
+    @ApiResponse(responseCode = "200", description = "Chiffre d'affaires de chaque agence ayant au moins un contrat")
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesAgenceDTO> chiffreAffairesParAgence() {
+        return agenceService.chiffreAffairesParAgence();
     }
 }

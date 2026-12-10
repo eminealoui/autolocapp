@@ -7,10 +7,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import tn.esprit.autoloc.domain.RoleEmploye;
 
 // Donnees saisies pour creer ou modifier un employe (l'agence est designee par son identifiant, facultatif).
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

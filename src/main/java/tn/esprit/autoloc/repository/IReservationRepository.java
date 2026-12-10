@@ -30,4 +30,9 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
     boolean existsLocationEnCours(@Param("vehicule") Vehicule vehicule,
                                   @Param("statut") StatutReservation statut,
                                   @Param("date") LocalDate date);
+
+    // Atelier 8 (requete keyword) : reservations d'un client pour un vehicule donne dont la date de fin
+    // est comprise entre deux dates, de la plus recente a la plus ancienne
+    List<Reservation> findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long idClient, Long idVehicule, LocalDate dateDebut, LocalDate dateFin);
 }

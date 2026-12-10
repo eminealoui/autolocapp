@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.dto.ClientDTO;
 import tn.esprit.autoloc.dto.ClientRequestDTO;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.dto.ClientReservationsDTO;
 
 // Role du controleur : exposer le service (pas de logique metier). Il recoit et renvoie des DTO.
 @Tag(name = "Clients", description = "Gestion des clients")
@@ -82,5 +83,15 @@ public class ClientController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
         clientService.deleteById(id);
+    }
+
+    // ---------------- Atelier 8 : requete ----------------
+
+    @Operation(summary = "Top 5 des clients par nombre de reservations",
+            description = "Requete JPQL : les 5 clients ayant le plus de reservations, du plus grand au plus petit nombre.")
+    @ApiResponse(responseCode = "200", description = "Top 5 (moins de 5 lignes s'il y a moins de 5 clients avec reservation)")
+    @GetMapping("/top-reservations")
+    public List<ClientReservationsDTO> findTop5ClientsParNombreReservations() {
+        return clientService.findTop5ClientsParNombreReservations();
     }
 }

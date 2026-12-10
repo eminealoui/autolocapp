@@ -19,6 +19,7 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 
 @Service
 @RequiredArgsConstructor
@@ -120,5 +121,21 @@ public class VehiculeServiceImpl implements IVehiculeService {
         }
         return agenceRepository.findById(idAgence)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence));
+    }
+
+    // ---------------- Atelier 8 : requete ----------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findVehiculesDisponibles(String ville, CategorieVehicule categorie,
+                                                      LocalDate dateDebut, LocalDate dateFin) {
+        if (!StringUtils.hasText(ville)) {
+            throw new IllegalArgumentException("La ville est obligatoire");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas etre anterieure a la date de debut");
+        }
+        return vehiculeRepository.findDisponibles(ville.trim(), categorie, dateDebut, dateFin)
+                .stream().map(vehiculeMapper::toDto).toList();
     }
 }

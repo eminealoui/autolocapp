@@ -7,10 +7,12 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import tn.esprit.autoloc.domain.ModePaiement;
 
 // Representation d'un paiement.
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

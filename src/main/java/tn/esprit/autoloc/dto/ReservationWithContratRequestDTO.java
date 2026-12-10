@@ -9,10 +9,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 import tn.esprit.autoloc.domain.StatutReservation;
 
 // Donnees saisies pour creer une reservation et son contrat en une seule operation. Le statut est facultatif (EN_ATTENTE par defaut).
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

@@ -139,4 +139,19 @@ public class ReservationServiceImpl implements IReservationService {
             throw new IllegalArgumentException("La date de fin ne peut pas etre anterieure a la date de debut");
         }
     }
+
+    // ---------------- Atelier 8 : requete ----------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> findByClientEtVehiculeEtPeriode(Long idClient, Long idVehicule,
+                                                                        LocalDate dateDebut, LocalDate dateFin) {
+        checkPeriode(dateDebut, dateFin);
+        getClient(idClient);      // 404 si le client n'existe pas
+        getVehicule(idVehicule);  // 404 si le vehicule n'existe pas
+        return reservationRepository
+                .findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        idClient, idVehicule, dateDebut, dateFin)
+                .stream().map(reservationMapper::toDto).toList();
+    }
 }

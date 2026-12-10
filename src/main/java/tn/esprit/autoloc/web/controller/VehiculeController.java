@@ -25,6 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.dto.VehiculeRequestDTO;
 import tn.esprit.autoloc.service.IVehiculeService;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 
 // Role du controleur : exposer le service (pas de logique metier). Il recoit et renvoie des DTO.
 @Tag(name = "Vehicules", description = "Gestion du parc de vehicules")
@@ -119,5 +122,27 @@ public class VehiculeController {
             @Parameter(description = "Immatriculation du vehicule") @RequestParam
             @NotBlank(message = "L'immatriculation est obligatoire") String immatriculation) {
         return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
+    }
+
+    // ---------------- Atelier 8 : requete ----------------
+
+    @Operation(summary = "Vehicules disponibles pour une ville, une categorie et une periode",
+            description = "Requete JPQL : vehicules DISPONIBLES de la ville et de la categorie, sans reservation "
+                    + "(non annulee) qui chevauche la periode.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste des vehicules disponibles (eventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Parametre manquant ou invalide, ou dates incoherentes")
+    })
+    @GetMapping("/disponibles")
+    public List<VehiculeDTO> findVehiculesDisponibles(
+            @Parameter(description = "Ville de l'agence", example = "Tunis")
+            @RequestParam @NotBlank(message = "La ville est obligatoire") String ville,
+            @Parameter(description = "Categorie : BERLINE, CITADINE, SUV ou UTILITAIRE", example = "CITADINE")
+            @RequestParam CategorieVehicule categorie,
+            @Parameter(description = "Debut de la periode (AAAA-MM-JJ)", example = "2026-12-20")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @Parameter(description = "Fin de la periode (AAAA-MM-JJ)", example = "2026-12-25")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin);
     }
 }

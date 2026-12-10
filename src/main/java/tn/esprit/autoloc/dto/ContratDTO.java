@@ -9,9 +9,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 // Representation d'un contrat avec ses paiements.
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

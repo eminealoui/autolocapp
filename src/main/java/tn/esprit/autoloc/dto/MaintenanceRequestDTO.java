@@ -9,9 +9,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 // Donnees saisies pour creer ou modifier une maintenance (vehicule designe par son identifiant).
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

@@ -12,9 +12,11 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 // Donnees saisies pour creer ou modifier un contrat. A la modification, seuls dateSignature, montantTotal et valide sont pris en compte (la reservation et les paiements ne changent pas).
 @Getter
+@ToString
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor

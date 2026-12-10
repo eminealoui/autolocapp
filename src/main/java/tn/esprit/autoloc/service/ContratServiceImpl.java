@@ -16,6 +16,10 @@ import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.mapper.PaiementMapper;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import org.springframework.util.StringUtils;
+import tn.esprit.autoloc.domain.StatutReservation;
 
 @Service
 @RequiredArgsConstructor
@@ -107,5 +111,34 @@ public class ContratServiceImpl implements IContratService {
     private Reservation getReservation(Long idReservation) {
         return reservationRepository.findById(idReservation)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", idReservation));
+    }
+
+    // ---------------- Atelier 8 : requetes ----------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findByClientNomEtPrenom(String nom, String prenom) {
+        if (!StringUtils.hasText(nom) || !StringUtils.hasText(prenom)) {
+            throw new IllegalArgumentException("Le nom et le prenom du client sont obligatoires");
+        }
+        return contratRepository
+                .findByReservationClientNomIgnoreCaseAndReservationClientPrenomIgnoreCase(nom.trim(), prenom.trim())
+                .stream().map(contratMapper::toDto).toList();
+    }
+
+    // L'echeance d'un contrat est la date de fin de sa reservation : on garde les contrats dont
+    // la date de fin tombe entre aujourd'hui et (maintenant + N heures)
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findContratsEcheanceSousHeures(int heures) {
+        if (heures < 0) {
+            throw new IllegalArgumentException("Le nombre d'heures ne peut pas etre negatif");
+        }
+        ZoneId zone = ZoneId.of("Africa/Tunis");
+        LocalDate aujourdhui = LocalDate.now(zone);
+        LocalDate limite = LocalDateTime.now(zone).plusHours(heures).toLocalDate();
+        return contratRepository
+                .findEcheanceEntre(aujourdhui, limite, List.of(StatutReservation.ANNULEE, StatutReservation.TERMINEE))
+                .stream().map(contratMapper::toDto).toList();
     }
 }

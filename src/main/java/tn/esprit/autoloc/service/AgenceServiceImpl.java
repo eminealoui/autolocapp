@@ -10,6 +10,8 @@ import tn.esprit.autoloc.dto.AgenceRequestDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import java.math.BigDecimal;
+import tn.esprit.autoloc.dto.ChiffreAffairesAgenceDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -54,5 +56,23 @@ public class AgenceServiceImpl implements IAgenceService {
     private Agence getAgence(Long id) {
         return agenceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", id));
+    }
+
+    // ---------------- Atelier 8 : requetes ----------------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceDTO> findAgencesAvecContratSuperieurA(BigDecimal montant) {
+        if (montant == null || montant.signum() < 0) {
+            throw new IllegalArgumentException("Le montant doit etre positif ou nul");
+        }
+        return agenceRepository.findDistinctByVehicules_Reservations_Contrat_MontantTotalGreaterThan(montant)
+                .stream().map(agenceMapper::toDto).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffairesAgenceDTO> chiffreAffairesParAgence() {
+        return agenceRepository.chiffreAffairesParAgence();
     }
 }
